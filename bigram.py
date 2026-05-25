@@ -84,9 +84,11 @@ class MultiHeadAttention(nn.Module):
     def __init__(self, num_heads,head_size):
         super().__init__()
         self.heads=nn.ModuleList([Head(head_size) for _ in range (num_heads)]) #traversing through a loop of multiple singular attention heads
-        
+        self.proj=nn.Linear(n_embd,n_embd)
     def forward(self,x):
-        return torch.cat([h(x) for h in self.heads], dim=-1)    #concatenating all outputs of the multi headed formula we have
+        out=torch.cat([h(x) for h in self.heads], dim=-1)
+        out=self.proj(out)
+        return out    #concatenating all outputs of the multi headed formula we have
     
 
 class FeedForward(nn.Module):
@@ -95,11 +97,25 @@ class FeedForward(nn.Module):
     def __init__(self, n_embd):
         super().__init__()
         self.net=nn.Sequential(
-            nn.Linear(n_embd,n_embd),
+            nn.Linear(n_embd,4*n_embd),
             nn.ReLU,
+            nn.Linear(4*n_embd,n_embd),
         )
     def forward(self,x):
         return self.net(x)
+    
+class Block(nn.Module):
+    def __init__(self, n_embd,n_head):
+        super().__init__()
+        head_size=n_embd//n_head
+        self.sa=MultiHeadAttention(n_head,head_size)
+        self.ffwd=FeedForward(n_embd)
+        
+        #building residual connecttions
+    def forward(self,x):
+        x=x+self.sa(x) #compute and fork off
+        x=x+self.ffwd(x) #compute and fork off the values
+        return x
         
 
 class BigramLanguageModel(nn.Module):
