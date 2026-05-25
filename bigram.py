@@ -55,23 +55,56 @@ def estimate_loss():    #defining loss function for the model
     model.train() 
     return out
 
+class Header(nn.Module):
+    def __init__(self,head_size):
+        super().__init__()
+        self.key=nn.Linear(n_embd,head_size,bias=False)  #reprsents waht each key has
+        self.query=nn.Linear(n_embd,head_size,bias=False) #reperesents what each key is asking for 
+        self.value=nn.Linear(n_embd,head_size,bias=False) #holds the actual info that needs to be passed
+        self.register_buffer('tril',torch.tril(torch.ones(block_size,block_size)))
+        
+    def forward(self,x):
+        B,T,C=x.shape
+        k=self.key(x) #of the form B,T,C
+        q=self.query(x) #of the form #B,T,C
+        #finding their attention scores
+        wei=q@k.transpose(-2,-1)*C**-0.5 #this is the multiplcation that we need ot perform to find the weights this is a matrix multiplcation of a 4*8 with 8*4
+        #here we multiply with the square root of c as stated in the research paper used ot scatter the values of softmax evenly
+        #softmax converges towards the highest value in datasets with high parity which can be removed to give a more uniform output when computed
+        #HOW DID THEY THINK OF IT!!
+        wei=wei.masked_fill(self.tril[:T,:T]==0, float('-inf'))#changes matrix into a lower triangular matri x with 0 values being filled with -inf
+        wei=F.softmax(wei,dim=-1)#callign softmax for normalizing values
+        v=self.value(x) #storing value in v
+        out=wei@v #multiplying weight with v to compute final result of best fit for next char
+        return out #shooting it out of the function
+        
+        
+        
+        
+        
+
 class BigramLanguageModel(nn.Module):
     
     def __init__(self, vocab_size):
         super().__init__()
         #token reads the next token from the lookup table
         self.token_embedding_table=nn.Embedding(vocab_size,n_embd)#initialize a 65*65 matrix as per the dataset
+        self.position_embedding_table= nn.Embedding(block_size,n_embd)#embedding table with a matrix size of 8*32
         self.lm_head=nn.Linear(n_embd,vocab_size)
         
     def forward(self,idx,targets=None):
+        B,T=idx.shape
+        #this code under this block will aloow us to give weight to both token and position for more accurate predicitions of the llm 
         #initialize the tensor of B*T where b is batch size and t is the block size
         tok_emb=self.token_embedding_table(idx) #the matrice is of the size b,t,c
-        logits=self.lm_head(tok_emb) #the matrice is now of the size b,t,vocab_size
+        pos_emb= self.position_embedding_table(torch.arrange(T,device=device)) #T,C but since the matrices we arent adding are not the same size the position embedding matrix will gain an extra variable B with which it will get filled to match the token embedding
+        x=tok_emb+pos_emb #assigning the variable x with the value of position and token embedding
+        logits=self.lm_head(x) #the matrice is now of the size b,t,vocab_size
         
         if targets is None:
             loss=None
         else:
-            B,T,C=logits.shape
+            B,T,C=logits.shape #defining the matrix witht he matrix shape of batch,traversal section and count
             logits=logits.view(B*T,C)#here we convert the matri from a b*t*c matrice to a b*t matrix because the lossfunction that wea re using which is crossnetropy here equres a single sheet matrix to find the errors
             targets=targets.view(B*T)
             loss=f.cross_entropy(logits,targets)
