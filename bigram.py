@@ -13,6 +13,7 @@ eval_interval=300
 learning_rate=1e-2
 device='cuda' if torch.cuda.is_available() else 'cpu' #very important to add here since torch is mainly supported with gpu but the device i have here is going
 eval_iters=200
+n_embd=32
 
 with open('input.txt','r',encoding='utf-8') as file:
     text=file.read()
@@ -59,11 +60,13 @@ class BigramLanguageModel(nn.Module):
     def __init__(self, vocab_size):
         super().__init__()
         #token reads the next token from the lookup table
-        self.token_embedding_table=nn.Embedding(vocab_size,vocab_size)#initialize a 65*65 matrix as per the dataset
+        self.token_embedding_table=nn.Embedding(vocab_size,n_embd)#initialize a 65*65 matrix as per the dataset
+        self.lm_head=nn.Linear(n_embd,vocab_size)
         
     def forward(self,idx,targets=None):
         #initialize the tensor of B*T where b is batch size and t is the block size
-        logits=self.token_embedding_table(idx)
+        tok_emb=self.token_embedding_table(idx) #the matrice is of the size b,t,c
+        logits=self.lm_head(tok_emb) #the matrice is now of the size b,t,vocab_size
         
         if targets is None:
             loss=None
