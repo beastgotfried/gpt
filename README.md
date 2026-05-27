@@ -2,8 +2,7 @@
  
 A GPT built from scratch exploring Bigram Language Models and Transformer architecture. Built along Andrej Karpathy's "Let's build GPT" tutorial.
  
-![Architecture](https://raw.githubusercontent.com/beastgotfried/gpt/main/public/images/architecture_final.png)
- 
+![Architecture](https://raw.githubusercontent.com/beastgotfried/gpt/main/architecture_final.png) 
 ---
  
 ## What this is
