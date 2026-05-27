@@ -1,7 +1,5 @@
 # Transformers with BLMs
  
-A GPT built from scratch exploring Bigram Language Models and Transformer architecture. Built along Andrej Karpathy's "Let's build GPT" tutorial.
- 
 ![Architecture](https://raw.githubusercontent.com/beastgotfried/gpt/main/architecture_final.png) 
 ---
  
@@ -15,6 +13,7 @@ A character-level language model that implements a transformer from the ground u
  
 - Python
 - PyTorch
+- Tensors
 ---
  
 ## Quickstart
@@ -42,7 +41,7 @@ The model pipeline in order:
  
 ## Documentation
  
-For a full breakdown of the architecture, the maths behind self attention, and implementation decisions refer to the **[full documentation here](your-site-url)**.
+For a full breakdown of the architecture, the maths behind self attention, and implementation decisions refer to the **[full documentation here](beastgotfried.vercel.app)**.
  
 ---
  
