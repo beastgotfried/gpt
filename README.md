@@ -41,7 +41,7 @@ The model pipeline in order:
  
 ## Documentation
  
-For a full breakdown of the architecture, the maths behind self attention, and implementation decisions refer to the **[full documentation here](beastgotfried.vercel.app)**.
+For a full breakdown of the architecture, the maths behind self attention, and implementation decisions refer to the **[full documentation here](https://beastgotfried.vercel.app)**.
  
 ---
  
